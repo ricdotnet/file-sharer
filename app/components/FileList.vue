@@ -33,6 +33,14 @@
         :label="`Delete (${selectedFiles().length})`"
         @click="(e: MouseEvent) => onClickDeleteSelected(e)"
       />
+      <IconButton
+        v-if="isFilterActive()"
+        class="clear-filters-button"
+        @click="clearFilters()"
+      >
+        <XCircleIcon class="icon" />
+        Clear filters
+      </IconButton>
     </div>
 
     <div
@@ -64,12 +72,19 @@
 </template>
 
 <script setup lang="ts">
-  import { ListBulletIcon, TableCellsIcon } from '@heroicons/vue/16/solid';
+  import {
+    ListBulletIcon,
+    TableCellsIcon,
+    XCircleIcon,
+  } from '@heroicons/vue/16/solid';
 
   import { useFileStore, useToaster, useUserStore, watch } from '#imports';
   import FileCard from '~/components/FileCard.vue';
   import IconButton from '~/components/IconButton.vue';
   import Input from '~/components/Input.vue';
+
+  const router = useRouter();
+  const route = useRoute();
 
   type View = 'grid' | 'list';
 
@@ -95,14 +110,40 @@
     await fetchFiles();
   });
 
+  onMounted(() => {
+    if (route.query.media === 'true') {
+      updateMediaFilter(true);
+    }
+
+    if (route.query.q) {
+      filterInput.value = route.query.q as string;
+    }
+  });
+
   watch(filterInput, () => {
+    console.log(filterInput.value);
+    if (filterInput.value === '') {
+      router.push({ query: { ...route.query, q: undefined } });
+      return;
+    }
+
+    router.push({
+      query: { ...route.query, q: filterInput.value },
+    });
+
     debounce(() => {
       filter.value = filterInput.value;
     });
   });
 
   function onClickMediaFilterButton() {
-    updateMediaFilter();
+    const mediaQuery = route.query.media;
+
+    const mediaFilterBool = updateMediaFilter(mediaQuery !== 'true');
+
+    router.push({
+      query: { ...route.query, media: mediaFilterBool ? 'true' : undefined },
+    });
   }
 
   async function onClickDeleteSelected(event: MouseEvent) {
@@ -141,6 +182,19 @@
       message: 'Selected files deleted successfully',
       type: 'success',
     });
+  }
+
+  function isFilterActive() {
+    return route.query.q || route.query.media;
+  }
+
+  function clearFilters() {
+    filterInput.value = '';
+    filter.value = '';
+
+    router.push({ query: {} });
+
+    updateMediaFilter(false);
   }
 </script>
 
@@ -200,5 +254,14 @@
   .selected {
     outline: 2px solid var(--teal-70);
     outline-offset: -7px;
+  }
+
+  .clear-filters-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--zinc-90);
+    padding-inline: 1rem;
+    border-radius: 0.5rem;
   }
 </style>
