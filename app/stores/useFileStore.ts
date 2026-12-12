@@ -52,8 +52,10 @@ export const useFileStore = defineStore('file', () => {
     return filtered.filter((file) => file.original_filename.includes(filter));
   }
 
-  function updateMediaFilter() {
-    isMediaFilter.value = !isMediaFilter.value;
+  function updateMediaFilter(value: boolean) {
+    isMediaFilter.value = value;
+
+    return isMediaFilter.value;
   }
 
   function setIsSelected(id: number) {
