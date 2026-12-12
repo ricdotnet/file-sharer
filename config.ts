@@ -5,7 +5,6 @@ const isDevelopment = process.env.NODE_ENV === 'development';
 const logger = new Logger({
   level: isDevelopment ? 'debug' : 'info',
   formatter: isDevelopment ? new PrettyFormatter() : new JsonFormatter(),
-  redact: ['host'],
 });
 
 export default {
