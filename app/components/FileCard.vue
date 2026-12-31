@@ -3,7 +3,6 @@
     ref="fileCardRef"
     class="file"
     :style="{ '--x': `${x}px`, '--y': `${y}px` }"
-    :class="file.isSelected && 'selected'"
   >
     <img
       v-if="file.is_image || file.is_video"
@@ -56,6 +55,12 @@
         <ClipboardDocumentCheckIcon class="icon" />
       </IconButton>
     </div>
+    <input
+      @click="() => onClickSelect()"
+      type="checkbox"
+      class="select"
+      :checked="file.isSelected"
+    />
   </div>
 </template>
 
@@ -106,12 +111,6 @@
     document.addEventListener('mousemove', (event: MouseEvent) => {
       x.value = event.pageX - (fileCardRef.value?.offsetLeft ?? 0);
       y.value = event.pageY - (fileCardRef.value?.offsetTop ?? 0);
-    });
-
-    fileCardRef.value.addEventListener('click', (event: MouseEvent) => {
-      event.preventDefault();
-
-      setIsSelected(props.file.id);
     });
   });
 
@@ -228,6 +227,10 @@
       return `/api/download/${file.filename}`;
     }
   }
+
+  function onClickSelect() {
+    setIsSelected(props.file.id);
+  }
 </script>
 
 <style scoped>
@@ -318,8 +321,23 @@
     gap: 0.5rem;
   }
 
-  .selected {
-    outline: 2px solid var(--teal-70);
-    outline-offset: -10px;
+  .select {
+    all: unset;
+
+    width: 30px;
+    height: 30px;
+    position: absolute;
+    border: 2px solid var(--white-20);
+    border-radius: 50%;
+    bottom: 2rem;
+    right: 2rem;
+    cursor: pointer;
+
+    &:checked {
+      border: 2px solid white;
+      background-color: white;
+      outline: 4px solid black;
+      outline-offset: -6px;
+    }
   }
 </style>

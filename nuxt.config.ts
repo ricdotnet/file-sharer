@@ -11,6 +11,15 @@ export default defineNuxtConfig({
       baseUrl: process.env.NUXT_BASE_URL || 'http://localhost:3000',
     },
   },
+  vite: {
+    server: {
+      allowedHosts: ['files.test'],
+    },
+  },
+  devServer: {
+    host: '0.0.0.0',
+    port: 3000,
+  },
   devtools: {
     enabled: true,
   },
