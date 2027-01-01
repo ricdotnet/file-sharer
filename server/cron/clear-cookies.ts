@@ -1,9 +1,9 @@
 import { defineCronHandler } from '#nuxt/cron';
+import logger from '#server/utils/logger';
 import { clearExpiredCookies } from '~~/server/utils/db';
-import config from '~~/config';
 
 export default defineCronHandler('hourly', async () => {
-  config.logger.info('Will clear expired cookies.');
+  logger.info('Will clear expired cookies.');
   await clearExpiredCookies();
-  config.logger.info('Cleared expired cookies.');
+  logger.info('Cleared expired cookies.');
 });

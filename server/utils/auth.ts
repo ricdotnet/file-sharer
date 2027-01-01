@@ -4,6 +4,7 @@ import type { H3Event } from 'h3';
 import jwt from 'jsonwebtoken';
 import type { StringValue } from 'ms';
 
+import logger from '#server/utils/logger';
 import {
   API_TOKEN_EXPIRE,
   AUTH_TOKEN_EXPIRE,
@@ -14,7 +15,6 @@ import {
 
 import { findCookie, saveCookie, updateCookie } from './db';
 import type { TUserAuthenticatedTokenPayload } from './types';
-import config from '~~/config';
 
 export function generateToken(
   payload: TUserAuthenticatedTokenPayload | object,
@@ -75,7 +75,7 @@ export async function isValidAuthentication(event: H3Event) {
   const authToken = getHeader(event, 'authorization');
 
   if (!secret) {
-    config.logger.error('SECRET was not found in the environment');
+    logger.error('SECRET was not found in the environment');
     throw createError({ statusCode: 500, message: 'Something went wrong.' });
   }
 
@@ -88,7 +88,7 @@ export async function isValidAuthentication(event: H3Event) {
   try {
     tokenData = jwt.verify(authToken, secret) as TUserAuthenticatedTokenPayload;
   } catch (err) {
-    config.logger.error(`Error occurred: ${err}`);
+    logger.error(`Error occurred: ${err}`);
 
     return { error: err };
   }

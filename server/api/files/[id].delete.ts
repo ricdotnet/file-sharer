@@ -3,6 +3,7 @@ import path from 'path';
 
 import type { H3Event } from 'h3';
 
+import logger from '#server/utils/logger';
 import config from '~~/config';
 import { isValidAuthentication } from '~~/server/utils/auth';
 import { deleteFileById } from '~~/server/utils/db';
@@ -11,7 +12,7 @@ export default defineEventHandler(async (event: H3Event) => {
   const { tokenData, error } = await isValidAuthentication(event);
 
   if (error) {
-    config.logger.error(`Error occurred: ${error}`);
+    logger.error(`Error occurred: ${error}`);
     return createError({ statusCode: 401, message: 'Unauthorized' });
   }
 

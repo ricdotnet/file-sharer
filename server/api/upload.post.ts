@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 
 import formidable from 'formidable';
 
+import logger from '#server/utils/logger';
 import { MAX_FILE_SIZE, MAX_VIDEO_SIZE } from '~/utils/constants';
 import config from '~~/config';
 import { isValidAuthentication } from '~~/server/utils/auth';
@@ -19,7 +20,7 @@ export default defineEventHandler(async (event) => {
   const uuid = crypto.randomUUID();
 
   if (error) {
-    config.logger.error(`Error occurred: ${error}`);
+    logger.error(`Error occurred: ${error}`);
     return createError({ statusCode: 401, message: 'Unauthorized' });
   }
 
@@ -35,7 +36,7 @@ export default defineEventHandler(async (event) => {
   const [fields, { file }] = await multipart.parse(event.node.req);
 
   if (!file || !file.length) {
-    config.logger.error('No files uploaded');
+    logger.error('No files uploaded');
     throw createError({
       statusCode: 400,
       statusMessage: 'Bad Request',
@@ -45,7 +46,7 @@ export default defineEventHandler(async (event) => {
 
   // TODO: refactor and correct if wrong
   if (file.length > 1) {
-    config.logger.error('Tried to upload multiple files');
+    logger.error('Tried to upload multiple files');
     throw createError({
       statusCode: 400,
       statusMessage: 'Bad Request',
@@ -56,7 +57,7 @@ export default defineEventHandler(async (event) => {
   const token = event.headers.get('Authorization');
 
   if (!token) {
-    config.logger.error('Tried to upload a file without a token');
+    logger.error('Tried to upload a file without a token');
     throw createError({
       statusCode: 400,
       statusMessage: 'Bad Request',
@@ -74,7 +75,7 @@ export default defineEventHandler(async (event) => {
   const isVideo = file[0].mimetype?.startsWith('video/') ?? false;
 
   if (isVideo && file[0].size > MAX_VIDEO_SIZE) {
-    config.logger.error('Tried to upload a video larger than the allowed size');
+    logger.error('Tried to upload a video larger than the allowed size');
     throw createError({
       statusCode: 400,
       statusMessage: 'Bad Request',
@@ -83,7 +84,7 @@ export default defineEventHandler(async (event) => {
   }
 
   if (!isVideo && file[0].size > MAX_FILE_SIZE) {
-    config.logger.error('Tried to upload a file larger than the allowed size');
+    logger.error('Tried to upload a file larger than the allowed size');
     throw createError({
       statusCode: 400,
       statusMessage: 'Bad Request',
@@ -119,7 +120,7 @@ export default defineEventHandler(async (event) => {
     await new Promise((resolve, reject) => {
       exec(command, (error) => {
         if (error) {
-          config.logger.error(`Error generating thumbnail: ${error}`);
+          logger.error(`Error generating thumbnail: ${error}`);
           reject(error);
         } else {
           resolve(thumbnailPath);

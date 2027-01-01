@@ -1,4 +1,4 @@
-import config from '~~/config';
+import logger from '#server/utils/logger';
 
 const matcher = new RegExp(
   '/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)',
@@ -12,7 +12,5 @@ export default defineEventHandler((event) => {
     return;
   }
 
-  config.logger.info(url.toString(), {
-    headers,
-  });
+  logger.info(url.toString(), { headers });
 });
