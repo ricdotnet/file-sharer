@@ -7,7 +7,6 @@ import type {
   TUserAuthenticatedTokenPayload,
   TUserResult,
 } from '~~/server/utils/types';
-import config from '~~/config';
 
 export default defineEventHandler(async (event) => {
   const isRefresh = true;
