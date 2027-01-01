@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import type { H3Event } from 'h3';
 
+import logger from '#server/utils/logger';
 import config from '~~/config';
 import { findCookie, findFileByFilename } from '~~/server/utils/db';
 import { Messages } from '~~/server/utils/messages';
@@ -44,8 +45,8 @@ export default defineEventHandler(async (event: H3Event) => {
     if (fileResult.is_private && fileResult.digest !== digest) {
       const cookie = getCookie(event, 'file-sharer');
       if (!cookie) {
-        config.logger.warn(
-          `User tried to access private file ${filename} without a cookie`,
+        logger.warn(
+          `User tried to access private file ${filename} without a cookie`
         );
         return createError({
           statusCode: 404,
@@ -55,8 +56,8 @@ export default defineEventHandler(async (event: H3Event) => {
 
       const [cookieResult] = (await findCookie(cookie)) as ICookie[];
       if (!cookieResult) {
-        config.logger.warn(
-          `User tried to access private file ${filename} with an invalid cookie`,
+        logger.warn(
+          `User tried to access private file ${filename} with an invalid cookie`
         );
         return createError({
           statusCode: 404,
@@ -65,8 +66,8 @@ export default defineEventHandler(async (event: H3Event) => {
       }
 
       if (cookieResult.owner !== fileResult.owner) {
-        config.logger.warn(
-          `User ${cookieResult.owner} tried to access file ${filename} owned by ${fileResult.owner}`,
+        logger.warn(
+          `User ${cookieResult.owner} tried to access file ${filename} owned by ${fileResult.owner}`
         );
         return createError({
           statusCode: 404,
@@ -83,7 +84,7 @@ export default defineEventHandler(async (event: H3Event) => {
   }
 
   if (!file) {
-    config.logger.warn(`File not found in the file system: ${filename}`);
+    logger.warn(`File not found in the file system: ${filename}`);
     return createError({ statusCode: 404, message: Messages.FILE_NOT_FOUND });
   }
 

@@ -1,3 +1,4 @@
+import logger from '#server/utils/logger';
 import { COOKIE_NAME } from '~/utils/constants';
 import { generateCookie, generateToken } from '~~/server/utils/auth';
 import { findCookie, findUserById } from '~~/server/utils/db';
@@ -28,9 +29,7 @@ export default defineEventHandler(async (event) => {
 
   if (new Date(cookieData.expires) < new Date()) {
     // cookie is expired
-    config.logger.warn(
-      `User ${cookieData.owner} called /me with an expired cookie`,
-    );
+    logger.warn(`User ${cookieData.owner} called /me with an expired cookie`);
     return createError({ statusCode: 401, message: 'Unauthorized' });
   }
 

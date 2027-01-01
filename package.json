@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@heroicons/vue": "^2.2.0",
-    "@ricdotnet/logger": "^0.4.4",
+    "@ricdotnet/logger": "^0.5.0",
     "argon2": "^0.45.3",
     "axios": "1.23.0",
     "formidable": "3.5.4",

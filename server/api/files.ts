@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 
+import logger from '#server/utils/logger';
 import config from '~~/config';
 import { isValidAuthentication } from '~~/server/utils/auth';
 import type { IFile } from '~~/types';
@@ -11,7 +12,7 @@ export default defineEventHandler(async (event) => {
   const { tokenData, error } = await isValidAuthentication(event);
 
   if (error) {
-    config.logger.error(`Error occurred: ${error}`);
+    logger.error(`Error occurred: ${error}`);
     return createError({ statusCode: 401, message: 'Unauthorized' });
   }
 
@@ -25,7 +26,7 @@ export default defineEventHandler(async (event) => {
     try {
       fileInfo = await fs.stat(filePath);
     } catch (error) {
-      config.logger.error(`Error occurred: ${error} for file ${filePath}`);
+      logger.error(`Error occurred: ${error} for file ${filePath}`);
       continue;
     }
 
